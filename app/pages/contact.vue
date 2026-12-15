@@ -12,7 +12,8 @@ import {
 } from 'lucide-vue-next'
 import { profile } from '~/data/profile'
 
-const { t } = useLocale()
+const { t, locale } = useLocale()
+const config = useRuntimeConfig()
 
 useSeoMeta({
   title: () => t('Contact'),
@@ -55,6 +56,14 @@ async function submit() {
   serverMessage.value = ''
 
   try {
+    if (config.public.firebaseHostingContact) {
+      const { submitFirebaseContact } = await import('~/utils/firebaseContact')
+      await submitFirebaseContact({ ...form, locale: locale.value })
+      state.value = 'sent'
+      serverMessage.value = 'Message sent.'
+      return
+    }
+
     const response = await $fetch<{ ok: boolean; message?: string }>('/api/contact', {
       method: 'POST',
       body: {
@@ -65,6 +74,7 @@ async function submit() {
         company: form.company,
       },
     })
+    if (!response.ok) throw new Error('Contact API did not accept the message.')
     state.value = 'sent'
     serverMessage.value = response.message ?? 'Message sent.'
   } catch (error: unknown) {

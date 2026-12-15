@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "portfolio-namouhi-soufiane",
+    "public": "dist/firebase/public",
+    "cleanUrls": true,
+    "trailingSlash": false
+  }
+}

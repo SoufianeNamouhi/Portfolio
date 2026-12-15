@@ -4,6 +4,24 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  $env: {
+    firebase: {
+      buildDir: 'dist/.nuxt-firebase',
+      site: { url: 'https://portfolio-namouhi-soufiane.web.app' },
+      runtimeConfig: { public: { firebaseHostingContact: true } },
+      nitro: {
+        output: { dir: 'dist/firebase' },
+        prerender: {
+          routes: [
+            '/projects/deliverypro',
+            '/projects/metaphore-postgresql',
+            '/projects/metaphore-sdtm',
+          ],
+        },
+      },
+    },
+  },
+
   modules: [
     '@nuxt/fonts',
     '@nuxt/image',
@@ -51,5 +69,9 @@ export default defineNuxtConfig({
 
   experimental: {
     viewTransition: false,
+  },
+
+  runtimeConfig: {
+    public: { firebaseHostingContact: false },
   },
 })
