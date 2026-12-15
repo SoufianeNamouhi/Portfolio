@@ -1,13 +1,17 @@
 <script setup lang="ts">
+const { t } = useLocale()
+
 useSeoMeta({
-  title: 'Software Developer — Enterprise Web Applications',
-  description:
-    'Soufiane Namouhi is a software developer based in Morocco, building enterprise web applications, logistics systems and modern frontend experiences with Vue.js, Java, Spring Boot and PostgreSQL.',
+  title: () => t('Front-End Developer — Enterprise Web Applications'),
+  description: () =>
+    t(
+      'Soufiane Namouhi is a front-end developer based in Morocco, building enterprise web applications and logistics interfaces with Vue.js and TypeScript.',
+    ),
 })
 
 definePerson({
   name: 'Soufiane Namouhi',
-  jobTitle: 'Software Developer',
+  jobTitle: 'Front-End Developer',
   address: { addressLocality: 'Casablanca', addressCountry: 'MA' },
 })
 </script>
@@ -15,14 +19,17 @@ definePerson({
 <template>
   <div>
     <HomeHeroSection />
-    <div class="mt-4">
+    <HomeCompaniesSection />
+    <HomeAboutSection />
+    <HomeServicesSection />
+    <HomeTechnologyMarquee />
+    <HomeSelectedWork />
+    <div class="mt-12">
       <HomeProjectMarquee />
     </div>
-    <HomeSelectedWork />
     <HomeEngineeringProcess />
     <HomeTechnologyKeyboard />
     <HomeCareerTimeline />
-    <HomeAboutSection />
     <HomeContactSection />
   </div>
 </template>

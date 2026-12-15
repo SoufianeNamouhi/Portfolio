@@ -29,9 +29,8 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { lang: 'en' },
       titleTemplate: '%s · Soufiane Namouhi',
-      meta: [{ name: 'theme-color', content: '#09090b' }],
+      meta: [{ name: 'theme-color', content: '#100c16' }],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
     pageTransition: { name: 'page', mode: 'out-in' },

@@ -32,13 +32,14 @@ onBeforeUnmount(() => {
   cancelled = true
   timeouts.forEach(clearTimeout)
 })
+const { t } = useLocale()
 </script>
 
 <template>
   <div
     class="fixed inset-0 z-[60] grid place-items-center bg-background"
     role="status"
-    aria-label="Loading"
+    :aria-label="t('Loading')"
   >
     <div class="w-64 text-center">
       <div
@@ -55,7 +56,7 @@ onBeforeUnmount(() => {
       </div>
 
       <p class="mt-4 h-5 font-mono text-xs text-text-muted">
-        <span class="text-accent">//</span> {{ lines[lineIndex] }}
+        <span class="text-accent">//</span> {{ t(lines[lineIndex] ?? '') }}
       </p>
     </div>
   </div>

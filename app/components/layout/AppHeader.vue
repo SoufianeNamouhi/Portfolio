@@ -4,31 +4,24 @@ import { profile } from '~/data/profile'
 
 const route = useRoute()
 const menuOpen = ref(false)
+const menuButton = ref<HTMLButtonElement | null>(null)
 
 const links = [
-  { id: '01', label: 'Home', to: '/' },
-  { id: '02', label: 'Projects', to: '/projects' },
-  { id: '03', label: 'Stack', to: '/stack' },
-  { id: '04', label: 'About', to: '/about' },
-  { id: '05', label: 'Writing', to: '/writing' },
+  { label: 'About', to: '/#about' },
+  { label: 'Services', to: '/#services' },
+  { label: 'Work', to: '/#work' },
+  { label: 'Stack', to: '/stack' },
 ]
 
 function isActive(to: string) {
-  if (to === '/') return route.path === '/'
-  return route.path.startsWith(to)
+  const current = route.path + route.hash
+  return current === to || (to === '/#work' && /^\/projects(?:\/|$)/.test(route.path))
 }
 
-const scrolled = ref(false)
-function onScroll() {
-  scrolled.value = window.scrollY > 12
+function updateMenu(open: boolean) {
+  menuOpen.value = open
+  if (!open) menuButton.value?.focus()
 }
-
-onMounted(() => {
-  onScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
-})
-
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 watch(
   () => route.fullPath,
@@ -36,71 +29,90 @@ watch(
     menuOpen.value = false
   },
 )
+const { t } = useLocale()
 </script>
 
 <template>
-  <header
-    class="fixed inset-x-0 top-0 z-40 border-b bg-background/80 backdrop-blur-md transition-colors"
-    :class="scrolled ? 'border-border' : 'border-transparent'"
-  >
-    <div class="container-page flex h-16 items-center justify-between md:h-20">
-      <NuxtLink to="/" class="flex items-center gap-1.5 whitespace-nowrap" aria-label="Soufiane Namouhi, home">
-        <span class="font-display text-base font-bold tracking-tight md:text-lg">{{ profile.name }}</span>
-        <span class="mt-1 block size-2 bg-primary" aria-hidden="true" />
-      </NuxtLink>
-
-      <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary">
+  <header class="fixed inset-x-0 top-0 z-40">
+    <div class="container-page pt-3 md:pt-5">
+      <div
+        class="navigation flex items-center justify-between gap-3 rounded-full py-1.5 pl-2.5 pr-1.5 sm:pl-3"
+      >
         <NuxtLink
-          v-for="link in links"
-          :key="link.to"
-          :to="link.to"
-          class="group relative font-mono text-sm"
-          :aria-current="isActive(link.to) ? 'page' : undefined"
+          to="/"
+          class="flex items-center gap-2 rounded-full font-display font-bold tracking-tight"
+          :aria-label="`${profile.name}, ${t('home')}`"
         >
-          <span class="mr-1.5 text-text-muted transition-colors group-hover:text-accent">{{
-            link.id
-          }}</span>
           <span
-            class="font-medium transition-colors"
-            :class="isActive(link.to) ? 'text-text-primary' : 'text-text-secondary group-hover:text-text-primary'"
-            >{{ link.label }}</span
-          >
-          <span
-            class="absolute -bottom-2 left-0 h-0.5 bg-accent transition-all duration-300"
-            :class="isActive(link.to) ? 'w-full' : 'w-0 group-hover:w-full'"
+            class="brand-mark grid size-9 shrink-0 place-items-center rounded-full text-sm"
             aria-hidden="true"
-          />
+            >{{ profile.monogram }}</span
+          >
+          <span class="hidden whitespace-nowrap lg:inline">{{ profile.name }}</span>
         </NuxtLink>
-      </nav>
 
-      <div class="flex items-center gap-4">
-        <span
-          v-if="profile.availability.show"
-          class="hidden items-center gap-2 font-mono text-xs text-text-secondary xl:flex"
-        >
-          <span class="dot-live size-1.5 rounded-full bg-primary" aria-hidden="true" />
-          {{ profile.availability.label }}
-        </span>
+        <nav class="hidden items-center gap-1 md:flex" :aria-label="t('Primary')">
+          <NuxtLink
+            v-for="link in links"
+            :key="link.to"
+            :to="link.to"
+            class="nav-link rounded-full px-4 py-2 text-sm font-medium"
+            :aria-current="isActive(link.to) ? 'location' : undefined"
+            >{{ t(link.label) }}</NuxtLink
+          >
+        </nav>
 
-        <span class="hidden sm:block">
-          <NuxtLink to="/contact" class="btn-outline py-2! px-4! text-sm">
-            Get in touch
-            <ArrowUpRight class="size-4" />
+        <div class="flex items-center gap-2">
+          <LayoutLanguageSwitch />
+          <NuxtLink
+            to="/contact"
+            class="nav-contact hidden xs:inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold"
+          >
+            Contact <ArrowUpRight :size="16" aria-hidden="true" />
           </NuxtLink>
-        </span>
-
-        <button
-          type="button"
-          class="grid size-11 place-items-center rounded-xl border border-border lg:hidden"
-          aria-label="Open menu"
-          :aria-expanded="menuOpen"
-          @click="menuOpen = true"
-        >
-          <Menu class="size-5" />
-        </button>
+          <button
+            ref="menuButton"
+            type="button"
+            class="nav-link grid size-10 place-items-center rounded-full md:hidden"
+            :aria-label="t('Open menu')"
+            aria-haspopup="dialog"
+            :aria-expanded="menuOpen"
+            @click="updateMenu(true)"
+          >
+            <Menu :size="19" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
 
-    <LayoutMobileNavigation v-model:open="menuOpen" :links="links" />
+    <LayoutMobileNavigation :open="menuOpen" :links="links" @update:open="updateMenu" />
   </header>
 </template>
+
+<style scoped>
+.navigation {
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.brand-mark,
+.nav-contact {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.nav-contact:hover {
+  background: var(--highlight);
+}
+
+.nav-link {
+  color: var(--text-secondary);
+}
+
+.nav-link:hover,
+.nav-link[aria-current] {
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+}
+</style>

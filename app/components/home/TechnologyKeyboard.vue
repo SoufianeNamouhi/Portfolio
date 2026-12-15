@@ -20,6 +20,7 @@ const usageWidth: Record<string, string> = {
 function select(id: string) {
   activeId.value = id
 }
+const { t, technologyDescription, technologyGroup } = useLocale()
 </script>
 
 <template>
@@ -27,31 +28,40 @@ function select(id: string) {
     <div class="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end">
       <div>
         <MotionReveal>
-          <p class="section-label">// The stack</p>
+          <p class="section-label">{{ t('// The stack') }}</p>
           <h2 id="stack-title" class="heading-display mt-5 text-4xl sm:text-5xl lg:text-6xl">
-            The tools I trust<br /><span class="text-accent">in production.</span>
+            {{ t('The tools I trust') }}<br /><span class="text-accent">{{
+              t('in production.')
+            }}</span>
           </h2>
           <p class="text-body-gray mt-6 max-w-xl">
-            The languages, frameworks and infrastructure I rely on to build dependable business
-            software. Point at a key, or tab across the board, to see how each one is used.
+            {{
+              t(
+                'The languages, frameworks and infrastructure I rely on to build dependable business software. Point at a key, or tab across the board, to see how each one is used.',
+              )
+            }}
           </p>
         </MotionReveal>
       </div>
       <p class="font-mono text-xs text-text-muted md:pb-2 md:text-right lg:text-left">
-        {{ technologies.length }} tools · {{ technologyGroups.length }} groups
+        {{ technologies.length }} {{ t('tools ·') }} {{ technologyGroups.length }} {{ t('groups') }}
       </p>
     </div>
 
     <MotionReveal class="mt-14 grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
       <!-- Keyboard board -->
-      <div class="card-surface space-y-7 p-6 md:p-9" role="group" aria-label="Technology keyboard">
+      <div
+        class="card-surface space-y-7 p-6 md:p-9"
+        role="group"
+        :aria-label="t('Technology keyboard')"
+      >
         <div
           v-for="group in technologyGroups"
           :key="group.id"
           class="grid grid-cols-1 items-start gap-3 sm:grid-cols-[8rem_1fr] sm:items-center sm:gap-4"
         >
           <span class="font-mono text-[0.65rem] uppercase tracking-wider text-text-muted">{{
-            group.label
+            technologyGroup(group)
           }}</span>
           <div class="flex flex-wrap gap-2.5">
             <button
@@ -66,7 +76,7 @@ function select(id: string) {
               @focus="select(tech.id)"
             >
               <span v-if="tech.years" class="keycap-years">{{ tech.years }}</span>
-              <span class="keycap-name">{{ tech.name }}</span>
+              <span class="keycap-name">{{ t(tech.name) }}</span>
             </button>
           </div>
         </div>
@@ -85,21 +95,23 @@ function select(id: string) {
           >
             <div class="flex items-center justify-between">
               <span class="font-mono text-xs text-text-muted">
-                key {{ String(activeIndex + 1).padStart(2, '0') }} of
+                {{ t('key') }} {{ String(activeIndex + 1).padStart(2, '0') }} {{ t('of') }}
                 {{ String(technologies.length).padStart(2, '0') }}
               </span>
               <span
                 class="rounded-full border border-border px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-wider text-accent"
-                >{{ activeGroup.label }}</span
+                >{{ technologyGroup(activeGroup) }}</span
               >
             </div>
 
-            <h3 class="font-display mt-6 text-3xl font-bold tracking-tight">{{ active.name }}</h3>
+            <h3 class="font-display mt-6 text-3xl font-bold tracking-tight">{{ t(active.name) }}</h3>
 
             <template v-if="active.years">
               <p class="mt-5 flex items-baseline gap-3">
-                <span class="font-display text-5xl font-bold text-accent">{{ active.years.replace('y', '') }}</span>
-                <span class="font-mono text-xs text-text-muted">years in use</span>
+                <span class="font-display text-5xl font-bold text-accent">{{
+                  active.years.replace('y', '')
+                }}</span>
+                <span class="font-mono text-xs text-text-muted">{{ t('years in use') }}</span>
               </p>
             </template>
 
@@ -111,13 +123,13 @@ function select(id: string) {
                 />
               </div>
               <div class="mt-2 flex justify-between font-mono text-[0.65rem] text-text-muted">
-                <span>Used</span>
-                <span class="text-text-primary">{{ active.usage }}</span>
+                <span>{{ t('Used') }}</span>
+                <span class="text-text-primary">{{ t(active.usage) }}</span>
               </div>
             </div>
 
             <p class="text-body-gray mt-6 border-t border-border pt-6 text-sm">
-              {{ active.description }}
+              {{ technologyDescription(active) }}
             </p>
           </component>
         </AnimatePresence>
@@ -182,7 +194,7 @@ function select(id: string) {
   font-weight: 600;
   font-size: 0.85rem;
   color: var(--text-primary);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 639px) {

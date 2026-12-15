@@ -1,11 +1,25 @@
 <script setup lang="ts">
-import { Mail, MapPin, Clock, Send, LoaderCircle, CircleCheck, CircleAlert, Copy, Check } from 'lucide-vue-next'
+import {
+  Mail,
+  MapPin,
+  Clock,
+  Send,
+  LoaderCircle,
+  CircleCheck,
+  CircleAlert,
+  Copy,
+  Check,
+} from 'lucide-vue-next'
 import { profile } from '~/data/profile'
 
+const { t } = useLocale()
+
 useSeoMeta({
-  title: 'Contact',
-  description:
-    "Get in touch with Soufiane Namouhi — let's talk about building something thoughtful, useful, and well-engineered.",
+  title: () => t('Contact'),
+  description: () =>
+    t(
+      "Get in touch with Soufiane Namouhi — let's talk about building something thoughtful, useful, and well-engineered.",
+    ),
 })
 
 const { time } = useLocalTime()
@@ -28,9 +42,8 @@ function validate(): boolean {
   errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
     ? ''
     : 'Please enter a valid email address.'
-  errors.message = form.message.trim().length >= 10
-    ? ''
-    : 'Please describe your project in at least a sentence.'
+  errors.message =
+    form.message.trim().length >= 10 ? '' : 'Please describe your project in at least a sentence.'
   return !errors.name && !errors.email && !errors.message
 }
 
@@ -82,11 +95,14 @@ async function copyEmail() {
     <MotionReveal>
       <p class="section-label">// Contact</p>
       <h1 class="heading-display mt-5 max-w-3xl text-4xl sm:text-5xl lg:text-7xl">
-        Let's build something <span class="text-accent">that matters.</span>
+        {{ t("Let's build something") }} <span class="text-accent">{{ t('that matters.') }}</span>
       </h1>
       <p class="text-body-gray mt-6 max-w-2xl">
-        Have a project, a role, or an interesting problem in mind? Let's talk about building
-        something thoughtful, useful, and well-engineered.
+        {{
+          t(
+            "Have a project, a role, or an interesting problem in mind? Let's talk about building something thoughtful, useful, and well-engineered.",
+          )
+        }}
       </p>
     </MotionReveal>
 
@@ -96,7 +112,7 @@ async function copyEmail() {
         <form v-if="state !== 'sent'" novalidate @submit.prevent="submit">
           <div class="grid gap-6 sm:grid-cols-2">
             <div>
-              <label for="contact-name" class="form-label">Name</label>
+              <label for="contact-name" class="form-label">{{ t('Name') }}</label>
               <input
                 id="contact-name"
                 v-model="form.name"
@@ -105,9 +121,11 @@ async function copyEmail() {
                 class="form-input"
                 :aria-invalid="!!errors.name"
                 aria-describedby="contact-name-error"
-                placeholder="Your name"
+                :placeholder="t('Your name')"
               />
-              <p v-if="errors.name" id="contact-name-error" class="form-error">{{ errors.name }}</p>
+              <p v-if="errors.name" id="contact-name-error" class="form-error">
+                {{ t(errors.name) }}
+              </p>
             </div>
             <div>
               <label for="contact-email" class="form-label">Email</label>
@@ -119,20 +137,24 @@ async function copyEmail() {
                 class="form-input"
                 :aria-invalid="!!errors.email"
                 aria-describedby="contact-email-error"
-                placeholder="you@example.com"
+                :placeholder="t('you@example.com')"
               />
-              <p v-if="errors.email" id="contact-email-error" class="form-error">{{ errors.email }}</p>
+              <p v-if="errors.email" id="contact-email-error" class="form-error">
+                {{ t(errors.email) }}
+              </p>
             </div>
           </div>
 
           <div class="mt-6">
-            <label for="contact-subject" class="form-label">Subject / project type</label>
+            <label for="contact-subject" class="form-label">{{
+              t('Subject / project type')
+            }}</label>
             <input
               id="contact-subject"
               v-model="form.subject"
               type="text"
               class="form-input"
-              placeholder="Web application, consulting, opportunity…"
+              :placeholder="t('Web application, consulting, opportunity…')"
             />
           </div>
 
@@ -145,20 +167,28 @@ async function copyEmail() {
               class="form-input resize-y"
               :aria-invalid="!!errors.message"
               aria-describedby="contact-message-error"
-              placeholder="Tell me about what you want to build…"
+              :placeholder="t('Tell me about what you want to build…')"
             />
-            <p v-if="errors.message" id="contact-message-error" class="form-error">{{ errors.message }}</p>
+            <p v-if="errors.message" id="contact-message-error" class="form-error">
+              {{ t(errors.message) }}
+            </p>
           </div>
 
           <!-- Honeypot: hidden from humans, catnip for bots. -->
           <div class="hidden" aria-hidden="true">
-            <label for="contact-company">Company</label>
-            <input id="contact-company" v-model="form.company" type="text" tabindex="-1" autocomplete="off" />
+            <label for="contact-company">{{ t('Company') }}</label>
+            <input
+              id="contact-company"
+              v-model="form.company"
+              type="text"
+              tabindex="-1"
+              autocomplete="off"
+            />
           </div>
 
           <div class="mt-8 flex flex-wrap items-center gap-4">
             <button type="submit" class="btn-primary" :disabled="state === 'sending'">
-              {{ state === 'sending' ? 'Sending…' : 'Send message' }}
+              {{ t(state === 'sending' ? 'Sending…' : 'Send message') }}
               <span class="btn-icon">
                 <LoaderCircle v-if="state === 'sending'" class="size-4 animate-spin" />
                 <Send v-else class="size-4" />
@@ -170,24 +200,26 @@ async function copyEmail() {
               role="alert"
             >
               <CircleAlert class="size-4" />
-              {{ serverMessage }}
+              {{ t(serverMessage) }}
             </p>
           </div>
         </form>
 
         <div v-else class="py-10 text-center" role="status">
           <CircleCheck class="mx-auto size-10 text-accent" />
-          <h2 class="font-display mt-5 text-2xl font-bold tracking-tight">Message sent</h2>
-          <p class="text-body-gray mt-3">{{ serverMessage }}</p>
+          <h2 class="font-display mt-5 text-2xl font-bold tracking-tight">
+            {{ t('Message sent') }}
+          </h2>
+          <p class="text-body-gray mt-3">{{ t(serverMessage) }}</p>
         </div>
       </MotionReveal>
 
       <!-- Info card -->
       <MotionReveal :delay="0.1" class="card-surface h-fit overflow-hidden">
         <div class="info-glow p-8">
-          <p class="font-display text-xl font-bold">Direct contact</p>
+          <p class="font-display text-xl font-bold">{{ t('Direct contact') }}</p>
           <p class="mt-2 text-sm text-text-secondary">
-            Prefer email or a profile? These are the channels I actually read.
+            {{ t('Prefer email or a profile? These are the channels I actually read.') }}
           </p>
         </div>
 
@@ -196,12 +228,14 @@ async function copyEmail() {
             <span class="info-icon"><Mail class="size-4" /></span>
             <span class="min-w-0">
               <span class="info-label">Email</span>
-              <a :href="`mailto:${profile.social.email}`" class="info-value truncate">{{ profile.social.email }}</a>
+              <a :href="`mailto:${profile.social.email}`" class="info-value truncate">{{
+                profile.social.email
+              }}</a>
             </span>
             <button
               type="button"
               class="ml-auto grid size-9 shrink-0 place-items-center rounded-lg border border-border text-text-secondary transition-colors hover:border-accent hover:text-accent"
-              :aria-label="copied ? 'Email copied' : 'Copy email address'"
+              :aria-label="t(copied ? 'Email copied' : 'Copy email address')"
               @click="copyEmail"
             >
               <Check v-if="copied" class="size-4 text-accent" />
@@ -212,20 +246,22 @@ async function copyEmail() {
             <span class="info-icon"><Mail class="size-4" /></span>
             <span>
               <span class="info-label">Email</span>
-              <span class="info-value text-text-muted">Configured soon — use the form for now</span>
+              <span class="info-value text-text-muted">{{
+                t('Configured soon — use the form for now')
+              }}</span>
             </span>
           </li>
           <li class="info-row">
             <span class="info-icon"><MapPin class="size-4" /></span>
             <span>
-              <span class="info-label">Location</span>
-              <span class="info-value">{{ profile.location }}</span>
+              <span class="info-label">{{ t('Location') }}</span>
+              <span class="info-value">{{ t(profile.location) }}</span>
             </span>
           </li>
           <li class="info-row">
             <span class="info-icon"><Clock class="size-4" /></span>
             <span>
-              <span class="info-label">Local time</span>
+              <span class="info-label">{{ t('Local time') }}</span>
               <ClientOnly
                 ><span class="info-value">{{ time }} — {{ profile.timezone }}</span></ClientOnly
               >

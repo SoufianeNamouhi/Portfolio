@@ -1,43 +1,47 @@
 <script setup lang="ts">
-import { ArrowRight } from 'lucide-vue-next'
+import { ArrowUpRight } from 'lucide-vue-next'
 import { profile } from '~/data/profile'
+import { projects } from '~/data/projects'
+
+const professionalCount = projects.filter((project) => project.professional).length
+const { t } = useLocale()
 </script>
 
 <template>
-  <section class="container-page mt-28 md:mt-40" aria-labelledby="about-title">
-    <div class="grid gap-12 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
-      <MotionReveal>
-        <p class="section-label">// About</p>
-        <h2 id="about-title" class="heading-display mt-6 max-w-3xl text-3xl sm:text-4xl lg:text-[2.75rem]">
-          <span class="text-text-muted">Three years of building enterprise web applications from
-            Morocco taught me that</span>
-          reliability is a feature, clear interfaces are engineering,
-          <span class="text-text-muted">and the best software is the software</span>
-          people can trust.
+  <section id="about" class="container-page mt-24 md:mt-36" aria-labelledby="about-title">
+    <MotionReveal
+      class="grid gap-8 border-y border-border py-10 md:grid-cols-[0.65fr_1.35fr] md:py-16 lg:gap-16"
+    >
+      <div>
+        <p class="section-label">{{ t('About') }}</p>
+        <h2 id="about-title" class="heading-display mt-3 text-3xl md:text-4xl">
+          {{ t('Engineering for everyday use') }}
         </h2>
-        <NuxtLink to="/about" class="link-arrow mt-8">
-          More about me <ArrowRight class="size-4" />
-        </NuxtLink>
-      </MotionReveal>
-
-      <MotionReveal :delay="0.12">
-        <figure class="card-surface monogram-card grid place-items-center p-10 text-center">
-          <span class="font-display text-6xl font-bold tracking-tight">{{ profile.monogram }}</span>
-          <span class="mt-1 block size-2 bg-primary mx-auto" aria-hidden="true" />
-          <figcaption class="mt-6 font-mono text-xs text-text-muted">
-            — {{ profile.name }} · {{ profile.location }}
-          </figcaption>
-        </figure>
-      </MotionReveal>
-    </div>
+      </div>
+      <div>
+        <MotionScrollWords
+          class="font-display text-2xl leading-tight tracking-tight sm:text-3xl md:text-5xl"
+          :text="t('I build software for teams managing complex operations.')"
+          :accent="
+            t(
+              'My work spans transport planning, customer portals, and the systems that support them.',
+            )
+          "
+        />
+        <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-text-secondary">
+          <p>
+            <strong class="text-accent">{{ profile.yearsOfExperience }}</strong>
+            {{ t('years of experience') }}
+          </p>
+          <p>
+            <strong class="text-accent">{{ professionalCount }}</strong>
+            {{ t('professional projects') }}
+          </p>
+          <NuxtLink to="/about" class="link-arrow">
+            {{ t('More about me') }} <ArrowUpRight :size="16" aria-hidden="true" />
+          </NuxtLink>
+        </div>
+      </div>
+    </MotionReveal>
   </section>
 </template>
-
-<style scoped>
-.monogram-card {
-  background:
-    radial-gradient(ellipse 100% 80% at 50% 100%, var(--purple-glow), transparent),
-    var(--surface);
-  aspect-ratio: 4 / 3.4;
-}
-</style>

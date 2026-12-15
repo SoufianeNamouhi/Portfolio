@@ -41,22 +41,25 @@ function formatDate(date: string) {
     day: 'numeric',
   })
 }
+const { t } = useLocale()
 </script>
 
 <template>
   <div class="container-page pt-28 md:pt-40">
     <NuxtLink to="/writing" class="link-arrow">
-      <ArrowLeft class="size-4" /> Back to writing
+      <ArrowLeft class="size-4" /> {{ t('Back to writing') }}
     </NuxtLink>
 
     <header class="mt-10 max-w-3xl">
       <p class="section-label">// {{ article!.category }}</p>
       <h1 class="heading-display mt-5 text-4xl sm:text-5xl">{{ article!.title }}</h1>
       <p class="text-body-gray mt-5">{{ article!.description }}</p>
-      <p class="mt-6 flex flex-wrap gap-4 border-t border-border pt-6 font-mono text-xs text-text-muted">
+      <p
+        class="mt-6 flex flex-wrap gap-4 border-t border-border pt-6 font-mono text-xs text-text-muted"
+      >
         <time :datetime="article!.date">{{ formatDate(article!.date) }}</time>
         <span aria-hidden="true">·</span>
-        <span>{{ readingTime }} min read</span>
+        <span>{{ readingTime }} {{ t('min read') }}</span>
       </p>
     </header>
 
@@ -66,8 +69,8 @@ function formatDate(date: string) {
       </article>
 
       <aside v-if="toc.length" class="hidden lg:block">
-        <nav class="sticky top-28" aria-label="Table of contents">
-          <p class="mono-tag uppercase tracking-wider">On this page</p>
+        <nav class="sticky top-28" :aria-label="t('Table of contents')">
+          <p class="mono-tag uppercase tracking-wider">{{ t('On this page') }}</p>
           <ul class="mt-4 space-y-2.5">
             <li v-for="link in toc" :key="link.id">
               <a

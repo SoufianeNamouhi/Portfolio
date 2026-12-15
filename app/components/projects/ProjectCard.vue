@@ -2,12 +2,18 @@
 import { ArrowRight } from 'lucide-vue-next'
 import type { Project } from '~/types/content'
 
-defineProps<{ project: Project }>()
+const props = defineProps<{ project: Project }>()
+const { t, localizeProject } = useLocale()
+const project = computed(() => localizeProject(props.project))
 </script>
 
 <template>
   <article class="card-surface group overflow-hidden transition-colors hover:border-border-strong">
-    <NuxtLink :to="`/projects/${project.slug}`" class="block" :aria-label="`Open case study: ${project.name}`">
+    <NuxtLink
+      :to="`/projects/${project.slug}`"
+      class="block"
+      :aria-label="`${t('Open case study:')} ${project.name}`"
+    >
       <ProjectsProjectVisual :project="project" />
     </NuxtLink>
 
@@ -17,7 +23,7 @@ defineProps<{ project: Project }>()
         <span
           v-if="project.professional"
           class="rounded-full border border-border px-2.5 py-1 font-mono text-[0.65rem] text-text-muted"
-          >Private enterprise project</span
+          >{{ t('Private enterprise project') }}</span
         >
       </div>
 
@@ -35,9 +41,9 @@ defineProps<{ project: Project }>()
 
       <div class="mt-5 flex items-center justify-between">
         <NuxtLink :to="`/projects/${project.slug}`" class="link-arrow">
-          Case study <ArrowRight class="size-4" />
+          {{ t('Case study') }} <ArrowRight class="size-4" />
         </NuxtLink>
-        <span v-if="project.draft" class="font-mono text-xs text-text-muted">Draft</span>
+        <span v-if="project.draft" class="font-mono text-xs text-text-muted">{{ t('Draft') }}</span>
       </div>
     </div>
   </article>

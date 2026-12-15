@@ -2,6 +2,7 @@
 import { Download } from 'lucide-vue-next'
 import { experience } from '~/data/experience'
 import { profile } from '~/data/profile'
+const { t, cvUrl, localizeExperience } = useLocale()
 </script>
 
 <template>
@@ -10,29 +11,32 @@ import { profile } from '~/data/profile'
       <MotionReveal>
         <p class="section-label">// Git log --journey</p>
         <h2 id="journey-title" class="heading-display mt-5 text-4xl sm:text-5xl lg:text-6xl">
-          Every experience.<br /><span class="text-accent">Another commit.</span>
+          {{ t('Every experience.') }}<br /><span class="text-accent">{{
+            t('Another commit.')
+          }}</span>
         </h2>
       </MotionReveal>
       <MotionReveal :delay="0.1" class="md:pb-2 md:text-right lg:text-left">
         <p class="text-body-gray">
-          From a technical diploma to enterprise production systems — each step added something the
-          last one couldn't.
+          {{
+            t(
+              "From a technical diploma to enterprise production systems — each step added something the last one couldn't.",
+            )
+          }}
         </p>
-        <a
-          v-if="profile.cvUrl"
-          :href="profile.cvUrl"
-          target="_blank"
-          rel="noopener"
-          class="btn-outline mt-6"
-        >
-          Download CV
+        <a v-if="cvUrl" :href="cvUrl" target="_blank" rel="noopener" class="btn-outline mt-6">
+          {{ t('Download CV') }}
           <Download class="size-4" />
         </a>
       </MotionReveal>
     </div>
 
     <ol class="timeline mt-16">
-      <li v-for="entry in experience" :key="entry.id" class="timeline-entry">
+      <li
+        v-for="entry in experience.map(localizeExperience)"
+        :key="entry.id"
+        class="timeline-entry"
+      >
         <MotionReveal>
           <div class="grid gap-3 sm:grid-cols-[7rem_1fr] md:gap-8 md:grid-cols-[9rem_1fr_1fr]">
             <div class="font-mono text-xs text-text-muted">
@@ -53,7 +57,9 @@ import { profile } from '~/data/profile'
               <p class="text-body-gray mt-3 text-sm md:text-base">{{ entry.body }}</p>
             </div>
 
-            <ul class="flex flex-wrap content-start gap-2 sm:col-start-2 md:col-start-auto md:justify-end">
+            <ul
+              class="flex flex-wrap content-start gap-2 sm:col-start-2 md:col-start-auto md:justify-end"
+            >
               <li
                 v-for="tag in entry.tags"
                 :key="tag"

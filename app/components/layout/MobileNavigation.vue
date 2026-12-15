@@ -4,131 +4,89 @@ import { profile } from '~/data/profile'
 
 const props = defineProps<{
   open: boolean
-  links: { id: string; label: string; to: string }[]
+  links: { label: string; to: string }[]
 }>()
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
 const route = useRoute()
-const panel = ref<HTMLElement | null>(null)
-const closeButton = ref<HTMLButtonElement | null>(null)
-
-function isActive(to: string) {
-  if (to === '/') return route.path === '/'
-  return route.path.startsWith(to)
-}
-
-function close() {
-  emit('update:open', false)
-}
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') close()
-}
+const panel = ref<HTMLDialogElement | null>(null)
 
 watch(
   () => props.open,
   (open) => {
-    if (!import.meta.client) return
-    document.documentElement.style.overflow = open ? 'hidden' : ''
-    if (open) {
-      window.addEventListener('keydown', onKeydown)
-      nextTick(() => closeButton.value?.focus())
-    } else {
-      window.removeEventListener('keydown', onKeydown)
-    }
+    if (open) panel.value?.showModal()
+    else if (panel.value?.open) panel.value.close()
   },
 )
-
-onBeforeUnmount(() => {
-  if (import.meta.client) {
-    document.documentElement.style.overflow = ''
-    window.removeEventListener('keydown', onKeydown)
-  }
-})
+const { t, cvUrl } = useLocale()
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition
-      enter-active-class="transition-opacity duration-200"
-      enter-from-class="opacity-0"
-      leave-active-class="transition-opacity duration-150"
-      leave-to-class="opacity-0"
-    >
-      <div
-        v-if="open"
-        ref="panel"
-        class="fixed inset-0 z-50 flex flex-col bg-background"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu"
-      >
-        <div class="container-page flex h-16 items-center justify-between md:h-20">
-          <span class="flex items-center gap-1.5">
-            <span class="font-display text-lg font-bold tracking-tight">{{ profile.name }}</span>
-            <span class="mt-1 block size-2 bg-primary" aria-hidden="true" />
-          </span>
-          <button
-            ref="closeButton"
-            type="button"
-            class="grid size-11 place-items-center rounded-xl border border-accent text-accent"
-            aria-label="Close menu"
-            @click="close"
-          >
-            <X class="size-5" />
-          </button>
-        </div>
-
-        <nav class="container-page mt-6 flex-1" aria-label="Mobile">
-          <ul>
-            <li v-for="(link, index) in links" :key="link.to" class="border-b border-border">
-              <NuxtLink
-                :to="link.to"
-                class="group flex items-center gap-5 py-5"
-                :aria-current="isActive(link.to) ? 'page' : undefined"
-                :style="{ '--stagger': `${index * 45}ms` }"
-              >
-                <span
-                  class="font-mono text-sm"
-                  :class="isActive(link.to) ? 'text-accent' : 'text-text-muted'"
-                  >{{ link.id }}</span
-                >
-                <span
-                  class="font-display text-4xl font-bold tracking-tight transition-colors"
-                  :class="
-                    isActive(link.to) ? 'text-accent' : 'text-text-primary group-hover:text-accent'
-                  "
-                  >{{ link.label }}</span
-                >
-                <ArrowRight
-                  class="ml-auto size-6 transition-all group-hover:translate-x-1"
-                  :class="isActive(link.to) ? 'text-accent' : 'text-text-muted'"
-                />
-              </NuxtLink>
-            </li>
-          </ul>
-        </nav>
-
-        <div class="container-page space-y-3 pb-10">
-          <p
-            v-if="profile.availability.show"
-            class="flex items-center gap-2 font-mono text-sm text-text-secondary"
-          >
-            <span class="dot-live size-2 rounded-full bg-primary" aria-hidden="true" />
-            {{ profile.availability.label }}
-          </p>
-          <NuxtLink to="/contact" class="btn-outline w-full justify-center">Get in touch</NuxtLink>
-          <a
-            v-if="profile.cvUrl"
-            :href="profile.cvUrl"
-            target="_blank"
-            rel="noopener"
-            class="btn-outline w-full justify-center"
-            >Preview CV</a
-          >
-        </div>
+  <dialog ref="panel" class="mobile-menu" aria-label="Menu" @close="emit('update:open', false)">
+    <div class="container-page flex min-h-full flex-col py-4">
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-display text-lg font-bold tracking-tight">{{ profile.name }}</span>
+        <button
+          type="button"
+          class="grid size-11 place-items-center rounded-full border border-border text-accent"
+          :aria-label="t('Close menu')"
+          autofocus
+          @click="panel?.close()"
+        >
+          <X class="size-5" aria-hidden="true" />
+        </button>
       </div>
-    </Transition>
-  </Teleport>
+
+      <nav class="my-8 flex-1" :aria-label="t('Mobile')">
+        <ul>
+          <li v-for="link in links" :key="link.to" class="border-b border-border">
+            <NuxtLink
+              :to="link.to"
+              class="flex items-center justify-between gap-4 py-4 font-display text-4xl font-bold tracking-tight hover:text-accent"
+              :aria-current="route.path + route.hash === link.to ? 'location' : undefined"
+              @click="panel?.close()"
+            >
+              {{ t(link.label) }}
+              <ArrowRight class="size-5 text-accent" aria-hidden="true" />
+            </NuxtLink>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="space-y-3 pb-3">
+        <p v-if="profile.availability.show" class="text-sm text-text-secondary">
+          {{ t(profile.availability.label) }}
+        </p>
+        <NuxtLink to="/contact" class="btn-outline w-full justify-center" @click="panel?.close()">{{
+          t('Get in touch')
+        }}</NuxtLink>
+        <a
+          v-if="cvUrl"
+          :href="cvUrl"
+          target="_blank"
+          rel="noopener"
+          class="btn-outline w-full justify-center"
+        >
+          {{ t('Preview CV') }}
+        </a>
+      </div>
+    </div>
+  </dialog>
 </template>
+
+<style scoped>
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--text-primary);
+}
+</style>

@@ -1,180 +1,307 @@
 <script setup lang="ts">
-import { motion } from 'motion-v'
-import { ArrowRight, Download } from 'lucide-vue-next'
+import { ArrowDownRight, ArrowUpRight, Download, MapPin } from 'lucide-vue-next'
 import { profile } from '~/data/profile'
 
-const { prefersReduced } = useReducedMotion()
+const { t, cvUrl } = useLocale()
+const stage = ref<HTMLElement | null>(null)
+const introDone = useState('intro-done', () => false)
+const nameParts = profile.name.split(' ')
+const { $gsap } = useNuxtApp()
 
-// Subtle pointer parallax for the monogram panel (fine pointers only).
-const panel = ref<HTMLElement | null>(null)
-const tiltX = ref(0)
-const tiltY = ref(0)
+onMounted(() => {
+  const hero = stage.value
+  if (!hero) return
 
-function onPointerMove(event: PointerEvent) {
-  if (prefersReduced.value || event.pointerType !== 'mouse' || !panel.value) return
-  const rect = panel.value.getBoundingClientRect()
-  tiltX.value = ((event.clientX - rect.left) / rect.width - 0.5) * 8
-  tiltY.value = ((event.clientY - rect.top) / rect.height - 0.5) * -8
-}
+  const media = $gsap.matchMedia(hero)
+  const start = watch(
+    introDone,
+    (ready) => {
+      if (!ready) return
 
-function resetTilt() {
-  tiltX.value = 0
-  tiltY.value = 0
-}
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        $gsap
+          .timeline({ defaults: { ease: 'power3.out' } })
+          .from('.hero-visual', { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0, duration: 0.95 }, 0)
+          .from('.hero-letter', { yPercent: 105, rotate: 8, duration: 0.75, stagger: 0.028 }, 0.12)
+          .from(
+            '.hero-introduction > *, .hero-location',
+            { y: 20, opacity: 0, duration: 0.52, stagger: 0.08 },
+            0.34,
+          )
 
-const ease = [0.22, 1, 0.36, 1] as const
+        $gsap.to('.hero-visual', {
+          yPercent: 17,
+          ease: 'none',
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 },
+        })
 
-const enter = (delay: number) =>
-  prefersReduced.value
-    ? {}
-    : {
-        initial: { opacity: 0, y: 28 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.7, delay, ease },
-      }
+        $gsap.to('.hero-trajectory', {
+          xPercent: -12,
+          rotate: -12,
+          ease: 'none',
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.8 },
+        })
+      })
+    },
+    { immediate: true },
+  )
+
+  onBeforeUnmount(() => {
+    start()
+    media.revert()
+  })
+})
 </script>
 
 <template>
-  <section class="hero-grid relative overflow-hidden pt-28 md:pt-40">
-    <div class="container-page grid items-center gap-14 pb-16 lg:grid-cols-[1.15fr_0.85fr]">
-      <div>
-        <component :is="motion.p" v-bind="enter(0)" class="section-label">
-          // {{ profile.title }} · Vue.js · Enterprise Systems
-        </component>
-
-        <component :is="motion.h1" v-bind="enter(0.08)" class="heading-display mt-6 text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">
-          Building software<br />
-          that solves real<br />
-          <span class="text-accent">business problems.</span>
-        </component>
-
-        <component :is="motion.p" v-bind="enter(0.16)" class="text-body-gray mt-7 max-w-xl">
-          Software developer based in Morocco, specializing in enterprise web applications,
-          logistics systems and modern frontend experiences. I build reliable, intuitive software
-          with Vue.js, Java, Spring Boot and PostgreSQL.
-        </component>
-
-        <component :is="motion.div" v-bind="enter(0.24)" class="mt-9 flex flex-wrap gap-4">
-          <NuxtLink to="/projects" class="btn-primary">
-            View projects
-            <span class="btn-icon"><ArrowRight class="size-4" /></span>
-          </NuxtLink>
-          <a v-if="profile.cvUrl" :href="profile.cvUrl" target="_blank" rel="noopener" class="btn-outline">
-            Download CV
-            <Download class="size-4" />
-          </a>
-        </component>
+  <section class="hero" aria-labelledby="hero-title">
+    <div ref="stage" class="hero-stage">
+      <div class="hero-trajectory" aria-hidden="true">
+        <span />
+        <span />
       </div>
+      <img
+        v-if="profile.portraitUrl"
+        :src="profile.portraitUrl"
+        :alt="`${t('Portrait of')} ${profile.name}`"
+        class="hero-visual hero-portrait"
+        width="717"
+        height="896"
+        fetchpriority="high"
+      />
+      <div v-else class="hero-visual hero-monogram" aria-hidden="true">{{ profile.monogram }}</div>
 
-      <!-- Portrait area: monogram composition until a real photograph is provided. -->
-      <component :is="motion.div" v-bind="enter(0.2)" class="relative hidden lg:block">
-        <div
-          ref="panel"
-          class="monogram-panel"
-          :style="{ transform: `perspective(900px) rotateX(${tiltY}deg) rotateY(${tiltX}deg)` }"
-          @pointermove="onPointerMove"
-          @pointerleave="resetTilt"
-        >
-          <img
-            v-if="profile.portraitUrl"
-            :src="profile.portraitUrl"
-            :alt="`Portrait of ${profile.name}`"
-            class="h-full w-full rounded-2xl object-cover"
-          />
-          <div v-else class="monogram-fallback" aria-hidden="true">
-            <span class="monogram-letters">{{ profile.monogram }}</span>
-            <span class="monogram-caption font-mono">// {{ profile.location }}</span>
+      <div class="hero-content container-page">
+        <div class="hero-introduction">
+          <p class="hero-meta">{{ t(profile.title) }}</p>
+          <p class="hero-description">
+            {{
+              t(
+                'I build enterprise interfaces with Vue.js and TypeScript. Outside work, I build mobile apps with Flutter and prototype games in Unity.',
+              )
+            }}
+          </p>
+          <div class="hero-actions">
+            <NuxtLink to="/#work" class="hero-action">
+              {{ t('Explore my work') }} <ArrowDownRight :size="18" aria-hidden="true" />
+            </NuxtLink>
+            <NuxtLink to="/contact" class="hero-contact">
+              {{ t('Get in touch') }} <ArrowUpRight :size="16" aria-hidden="true" />
+            </NuxtLink>
+            <a v-if="cvUrl" :href="cvUrl" target="_blank" rel="noopener" class="hero-contact">
+              {{ t('Download CV') }} <Download :size="16" aria-hidden="true" />
+            </a>
           </div>
         </div>
-      </component>
-    </div>
 
-    <div class="container-page">
-      <component
-        :is="motion.div"
-        v-bind="enter(0.32)"
-        class="grid grid-cols-3 gap-6 border-t border-border pt-8 pb-16"
-      >
-        <div
-v-for="stat in [
-          { value: profile.yearsOfExperience, label: 'Years of professional experience' },
-          { value: '5', label: 'Professional projects' },
-          { value: 'MA', label: 'Based in Morocco' },
-        ]" :key="stat.label">
-          <p class="font-display text-3xl font-bold sm:text-4xl">{{ stat.value }}</p>
-          <p class="mt-1.5 font-mono text-xs text-text-muted">{{ stat.label }}</p>
-        </div>
-      </component>
+        <h1 id="hero-title" class="hero-name">
+          <span class="sr-only">{{ profile.name }}</span>
+          <span v-for="word in nameParts" :key="word" class="hero-word" aria-hidden="true">
+            <span v-for="(character, index) in Array.from(word)" :key="index" class="hero-letter">{{
+              character
+            }}</span>
+          </span>
+        </h1>
+        <p class="hero-location hero-meta">
+          <MapPin :size="15" aria-hidden="true" /> {{ t(profile.location) }}
+        </p>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.hero-grid {
+.hero-stage {
   position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: max(42rem, 90svh);
+  padding-top: 7rem;
+  overflow: clip;
+  border-bottom: 1px solid #4b3267;
+  background: radial-gradient(ellipse at 78% 15%, #47246d, transparent 61%), #160e22;
+  color: #fcf6ff;
 }
 
-.hero-grid::before {
-  content: '';
+.hero-stage::before {
   position: absolute;
+  z-index: -2;
   inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 72px 72px;
-  background-position: center top;
-  opacity: 0.5;
-  mask-image: linear-gradient(180deg, black, transparent 72%);
-  -webkit-mask-image: linear-gradient(180deg, black, transparent 72%);
-}
-
-.hero-grid > * {
-  position: relative;
-  z-index: 1;
-}
-
-.monogram-panel {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  background:
-    radial-gradient(ellipse 90% 70% at 70% 20%, var(--purple-glow), transparent),
-    var(--surface);
-  transition: transform 0.25s ease-out;
-  overflow: hidden;
-}
-
-.monogram-fallback {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-}
-
-.monogram-letters {
-  font-family: var(--font-display);
-  font-size: clamp(4rem, 9vw, 8rem);
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  color: var(--text-primary);
-  line-height: 1;
-}
-
-.monogram-letters::after {
+  background: radial-gradient(circle, #e8c8ff 0.8px, transparent 1px) 0 0 / 28px 28px;
+  mask-image: linear-gradient(130deg, transparent 12%, black 72%);
+  opacity: 0.23;
   content: '';
-  display: inline-block;
-  width: 0.16em;
-  height: 0.16em;
-  margin-left: 0.08em;
-  background: var(--primary);
 }
 
-.monogram-caption {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+.hero-content {
+  position: relative;
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+.hero-visual {
+  position: absolute;
+  z-index: -1;
+  right: max(1vw, calc((100vw - 84rem) / 2));
+  bottom: 0;
+  width: min(53vw, 39rem);
+  height: auto;
+  max-height: 88%;
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
+}
+
+.hero-portrait {
+  mask-image: linear-gradient(black 64%, transparent 98%);
+}
+
+.hero-monogram {
+  display: grid;
+  place-items: center;
+  bottom: 18%;
+  aspect-ratio: 1;
+  color: #e0bcff;
+  font: 700 clamp(5rem, 21vw, 19rem) / 1 var(--font-display);
+}
+
+.hero-trajectory {
+  position: absolute;
+  z-index: -2;
+  top: 9%;
+  left: 28%;
+  width: 76%;
+  aspect-ratio: 2 / 1;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+
+.hero-trajectory span {
+  position: absolute;
+  inset: 12% 0;
+  border: 1px solid #dcb4ff55;
+  border-radius: 50%;
+}
+
+.hero-trajectory span + span {
+  transform: translate(-8%, 18%) rotate(24deg);
+}
+
+.hero-trajectory span::after {
+  position: absolute;
+  top: 10%;
+  left: 22%;
+  width: 0.55rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f1ddff;
+  box-shadow: 0 0 1.1rem #dba7ff;
+  content: '';
+}
+
+.hero-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #e1c1ff;
+  font: 500 0.75rem / 1.4 var(--font-mono);
+}
+
+.hero-description {
+  max-width: 24rem;
+  margin-top: 0.85rem;
+  color: #f0e3f9;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1.2rem;
+  margin-top: 1.25rem;
+}
+
+.hero-action,
+.hero-contact {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 2rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.hero-action {
+  padding-inline: 1rem;
+  background: #e1c1ff;
+  color: #231035;
+}
+
+.hero-action:hover {
+  background: #f4e4ff;
+}
+.hero-contact:hover {
+  color: #e1c1ff;
+}
+
+.hero-name {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.16em;
+  margin: clamp(1.35rem, 4vw, 3.5rem) 0 0 -0.05em;
+  font: 700 clamp(3rem, 9.7vw, 8.45rem) / 0.98 var(--font-display);
+  letter-spacing: -0.085em;
+}
+
+.hero-word {
+  display: flex;
+  overflow: clip;
+  overflow-clip-margin: 0.075em;
+  padding-inline: 0.05em 0.085em;
+}
+
+.hero-word + .hero-word {
+  color: #dcb4ff;
+}
+
+.hero-letter {
+  display: block;
+}
+
+.hero-location {
+  margin-top: clamp(1.2rem, 3vw, 2.25rem);
+}
+
+@media (max-width: 767px) {
+  .hero-stage {
+    min-height: max(42rem, 91svh);
+    padding-top: clamp(14rem, 59vw, 25rem);
+  }
+
+  .hero-visual {
+    top: 4rem;
+    right: 0;
+    width: min(68vw, 22rem);
+    max-height: none;
+  }
+
+  .hero-trajectory {
+    top: 9rem;
+    left: 12%;
+    width: 104%;
+  }
+
+  .hero-description {
+    max-width: 20rem;
+  }
+  .hero-name {
+    font-size: clamp(3rem, 13vw, 6rem);
+  }
 }
 </style>

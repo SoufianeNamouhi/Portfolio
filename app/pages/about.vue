@@ -2,10 +2,14 @@
 import { ArrowRight, Download } from 'lucide-vue-next'
 import { profile } from '~/data/profile'
 
+const { t, cvUrl } = useLocale()
+
 useSeoMeta({
-  title: 'About',
-  description:
-    'About Soufiane Namouhi — software developer based in Morocco, focused on enterprise web applications, logistics systems and modern frontend experiences.',
+  title: () => t('About'),
+  description: () =>
+    t(
+      'About Soufiane Namouhi — software developer based in Morocco, focused on enterprise web applications, logistics systems and modern frontend experiences.',
+    ),
 })
 
 const principles = [
@@ -31,9 +35,11 @@ const principles = [
 <template>
   <div class="container-page pt-28 md:pt-40">
     <MotionReveal>
-      <p class="section-label">// About</p>
+      <p class="section-label">{{ t('// About') }}</p>
       <h1 class="heading-display mt-6 max-w-4xl text-4xl sm:text-5xl lg:text-6xl">
-        Code is the tool.<br /><span class="text-accent">The outcome is the goal.</span>
+        {{ t('Code is the tool.') }}<br /><span class="text-accent">{{
+          t('The outcome is the goal.')
+        }}</span>
       </h1>
     </MotionReveal>
 
@@ -41,25 +47,32 @@ const principles = [
       <div class="space-y-6">
         <MotionReveal class="space-y-6">
           <p class="text-body-gray text-lg">
-            I am a software developer based in {{ profile.location }}, focused on building reliable
-            business applications and modern web experiences.
+            {{ t('I am a software developer based in') }} {{ t(profile.location)
+            }}{{
+              t(', focused on building reliable business applications and modern web experiences.')
+            }}
           </p>
           <p class="text-body-gray">
-            My professional experience at {{ profile.company }} has allowed me to work on
-            enterprise logistics and transportation systems, combining frontend development, API
-            integration and practical business requirements.
+            {{ t('My professional experience at') }} {{ profile.company }}
+            {{
+              t(
+                'has allowed me to work on enterprise logistics and transportation systems, combining frontend development, API integration and practical business requirements.',
+              )
+            }}
           </p>
           <p class="text-body-gray">
-            I enjoy transforming complex workflows into intuitive interfaces and maintainable
-            software — the kind of work where a well-structured screen saves someone an hour every
-            single day.
+            {{
+              t(
+                'I enjoy transforming complex workflows into intuitive interfaces and maintainable software — the kind of work where a well-structured screen saves someone an hour every single day.',
+              )
+            }}
           </p>
         </MotionReveal>
 
         <MotionReveal :delay="0.08" class="grid gap-6 pt-6 sm:grid-cols-2">
           <div v-for="principle in principles" :key="principle.title" class="card-surface p-6">
-            <h2 class="font-display text-lg font-bold tracking-tight">{{ principle.title }}</h2>
-            <p class="text-body-gray mt-3 text-sm">{{ principle.body }}</p>
+            <h2 class="font-display text-lg font-bold tracking-tight">{{ t(principle.title) }}</h2>
+            <p class="text-body-gray mt-3 text-sm">{{ t(principle.body) }}</p>
           </div>
         </MotionReveal>
       </div>
@@ -69,53 +82,69 @@ const principles = [
           <span class="font-display text-6xl font-bold tracking-tight">{{ profile.monogram }}</span>
           <span class="mx-auto mt-1 block size-2 bg-primary" aria-hidden="true" />
           <p class="mt-6 font-mono text-xs text-text-muted">
-            — {{ profile.name }} · {{ profile.location }}
+            — {{ profile.name }} · {{ t(profile.location) }}
           </p>
         </div>
 
         <dl class="card-surface divide-y divide-border">
           <div class="flex justify-between gap-4 p-5">
-            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">Company</dt>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {{ t('Company') }}
+            </dt>
             <dd class="text-sm font-medium">{{ profile.company }}</dd>
           </div>
           <div class="flex justify-between gap-4 p-5">
-            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">Experience</dt>
-            <dd class="text-sm font-medium">{{ profile.yearsOfExperience }} years</dd>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {{ t('Experience') }}
+            </dt>
+            <dd class="text-sm font-medium">{{ profile.yearsOfExperience }} {{ t('years') }}</dd>
           </div>
           <div class="flex justify-between gap-4 p-5">
-            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">Education</dt>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {{ t('Education') }}
+            </dt>
             <dd class="text-right text-sm font-medium">{{ profile.education }}</dd>
           </div>
           <div class="flex justify-between gap-4 p-5">
-            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">Focus</dt>
-            <dd class="text-right text-sm font-medium">Enterprise web applications</dd>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {{ t('Focus') }}
+            </dt>
+            <dd class="text-right text-sm font-medium">{{ t('Enterprise web applications') }}</dd>
           </div>
           <div class="flex justify-between gap-4 p-5">
-            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">Learning</dt>
-            <dd class="text-right text-sm font-medium">Mobile development, modern tooling</dd>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {{ t('Learning') }}
+            </dt>
+            <dd class="text-right text-sm font-medium">
+              {{ t('Mobile development, modern tooling') }}
+            </dd>
           </div>
         </dl>
 
         <a
-          v-if="profile.cvUrl"
-          :href="profile.cvUrl"
+          v-if="cvUrl"
+          :href="cvUrl"
           target="_blank"
           rel="noopener"
           class="btn-outline w-full justify-center"
         >
-          Download CV
+          {{ t('Download CV') }}
           <Download class="size-4" />
         </a>
       </MotionReveal>
     </div>
 
     <MotionReveal class="mt-20 border-t border-border pt-12 pb-8">
-      <p class="section-label">// THE JOURNEY</p>
+      <p class="section-label">{{ t('// THE JOURNEY') }}</p>
       <NuxtLink to="/#journey-title" class="group mt-6 flex items-center justify-between gap-6">
-        <span class="heading-display text-2xl transition-colors group-hover:text-accent sm:text-4xl">
-          Every experience. Another commit.
+        <span
+          class="heading-display text-2xl transition-colors group-hover:text-accent sm:text-4xl"
+        >
+          {{ t('Every experience. Another commit.') }}
         </span>
-        <span class="grid size-12 shrink-0 place-items-center rounded-full border border-border transition-all group-hover:border-accent group-hover:bg-purple-glow">
+        <span
+          class="grid size-12 shrink-0 place-items-center rounded-full border border-border transition-all group-hover:border-accent group-hover:bg-purple-glow"
+        >
           <ArrowRight class="size-5 transition-transform group-hover:translate-x-0.5" />
         </span>
       </NuxtLink>

@@ -113,6 +113,33 @@ export const technologies: Technology[] = [
     description: 'Language of Flutter work: widgets, state and mobile UI patterns.',
   },
   {
+    id: 'unity',
+    name: 'Unity',
+    group: 'gamedev',
+    years: null,
+    usage: 'Occasional',
+    description:
+      'Game engine I use to prototype gameplay and experiment with real-time interaction.',
+  },
+  {
+    id: 'csharp',
+    name: 'C#',
+    group: 'gamedev',
+    years: null,
+    usage: 'Occasional',
+    description:
+      'Scripting language for my Unity projects, from gameplay mechanics to input and UI.',
+  },
+  {
+    id: 'ai-assisted',
+    name: 'AI-assisted development',
+    group: 'tools',
+    years: null,
+    usage: 'Frequent',
+    description:
+      'I use AI tools for exploration and prototyping, then review and test the resulting code.',
+  },
+  {
     id: 'git',
     name: 'Git & GitHub',
     group: 'tools',
@@ -153,5 +180,6 @@ export const technologyGroups = [
   { id: 'frontend', label: 'Frontend' },
   { id: 'backend', label: 'Backend & Data' },
   { id: 'mobile', label: 'Mobile' },
+  { id: 'gamedev', label: 'Game development' },
   { id: 'tools', label: 'Tools & Infrastructure' },
 ] as const

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight } from 'lucide-vue-next'
+import { ArrowUp, ArrowUpRight } from 'lucide-vue-next'
 import { profile } from '~/data/profile'
 
 const { time } = useLocalTime()
@@ -20,6 +20,7 @@ const socials = computed(() =>
     { label: 'LinkedIn', href: profile.social.linkedin },
   ].filter((s) => s.href),
 )
+const { t, cvUrl } = useLocale()
 </script>
 
 <template>
@@ -28,35 +29,38 @@ const socials = computed(() =>
       <div>
         <p class="font-display text-xl font-bold tracking-tight">{{ profile.name }}</p>
         <p class="text-body-gray mt-4 max-w-xs text-sm">
-          Building reliable enterprise web applications and modern frontend experiences with
-          Vue.js, Java and PostgreSQL.
+          {{
+            t(
+              'Building reliable enterprise web applications and modern frontend experiences with Vue.js, Java and PostgreSQL.',
+            )
+          }}
         </p>
       </div>
 
-      <nav aria-label="Footer pages">
+      <nav :aria-label="t('Footer pages')">
         <p class="section-label text-xs">// Pages</p>
         <ul class="mt-5 space-y-3">
           <li v-for="page in pages" :key="page.to">
             <NuxtLink
               :to="page.to"
               class="text-sm text-text-secondary transition-colors hover:text-text-primary"
-              >{{ page.label }}</NuxtLink
+              >{{ t(page.label) }}</NuxtLink
             >
           </li>
-          <li v-if="profile.cvUrl">
+          <li v-if="cvUrl">
             <a
-              :href="profile.cvUrl"
+              :href="cvUrl"
               target="_blank"
               rel="noopener"
               class="inline-flex items-center gap-1 text-sm text-text-secondary transition-colors hover:text-text-primary"
-              >Resume <ArrowUpRight class="size-3.5"
+              >{{ t('Resume') }} <ArrowUpRight class="size-3.5"
             /></a>
           </li>
         </ul>
       </nav>
 
-      <nav v-if="socials.length" aria-label="Social profiles">
-        <p class="section-label text-xs">// Social</p>
+      <nav v-if="socials.length" :aria-label="t('Social profiles')">
+        <p class="section-label text-xs">{{ t('// Social') }}</p>
         <ul class="mt-5 space-y-3">
           <li v-for="social in socials" :key="social.label">
             <a
@@ -77,10 +81,16 @@ const socials = computed(() =>
       <ClientOnly>
         <p class="flex items-center gap-2">
           <span class="dot-live size-1.5 rounded-full bg-primary" aria-hidden="true" />
-          Local time, {{ profile.location }}<span v-if="time">&nbsp;{{ time }}</span>
+          {{ t('Local time,') }} {{ t(profile.location) }}<span v-if="time">&nbsp;{{ time }}</span>
         </p>
       </ClientOnly>
-      <p>© {{ year }} {{ profile.name }}. Engineered in Morocco.</p>
+      <p>© {{ year }} {{ profile.name }}{{ t('. Engineered in Morocco.') }}</p>
+      <a
+        href="#main-content"
+        class="inline-flex w-fit items-center gap-2 text-text-primary hover:text-accent"
+      >
+        {{ t('Back to top') }} <ArrowUp :size="15" aria-hidden="true" />
+      </a>
     </div>
 
     <div class="select-none overflow-hidden" aria-hidden="true">

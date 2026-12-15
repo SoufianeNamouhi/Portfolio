@@ -50,6 +50,7 @@ const { progress } = useScrollProgress(section)
 const activeIndex = computed(() =>
   Math.min(steps.length - 1, Math.floor(progress.value * steps.length)),
 )
+const { t } = useLocale()
 </script>
 
 <template>
@@ -59,14 +60,19 @@ const activeIndex = computed(() =>
       <div class="process-sticky container-page flex h-screen flex-col justify-center">
         <div class="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end">
           <div>
-            <p class="section-label">// HOW I BUILD</p>
+            <p class="section-label">{{ t('// HOW I BUILD') }}</p>
             <h2 id="process-title" class="heading-display mt-5 text-5xl lg:text-6xl">
-              From requirements<br /><span class="text-accent">to production.</span>
+              {{ t('From requirements') }}<br /><span class="text-accent">{{
+                t('to production.')
+              }}</span>
             </h2>
           </div>
           <p class="text-body-gray md:pb-2 md:text-right lg:text-left">
-            A deliberate sequence that keeps every decision intentional, every feature justified,
-            and every release production-ready.
+            {{
+              t(
+                'A deliberate sequence that keeps every decision intentional, every feature justified, and every release production-ready.',
+              )
+            }}
           </p>
         </div>
 
@@ -80,11 +86,17 @@ const activeIndex = computed(() =>
           >
             <div class="flex items-center justify-between">
               <span class="process-number">{{ step.id }}</span>
-              <span class="font-mono text-[0.6rem] tracking-wider" :class="index === activeIndex ? 'text-accent' : 'text-text-muted'">{{ step.tag }}</span>
+              <span
+                class="font-mono text-[0.6rem] tracking-wider"
+                :class="index === activeIndex ? 'text-accent' : 'text-text-muted'"
+                >{{ t(step.tag) }}</span
+              >
             </div>
-            <h3 class="font-display mt-4 text-lg font-bold tracking-tight">{{ step.title }}</h3>
-            <p class="mt-2 line-clamp-4 text-xs leading-relaxed text-text-secondary">{{ step.body }}</p>
-            <p class="process-outcome">↳ {{ step.outcome }}</p>
+            <h3 class="font-display mt-4 text-lg font-bold tracking-tight">{{ t(step.title) }}</h3>
+            <p class="mt-2 line-clamp-4 text-xs leading-relaxed text-text-secondary">
+              {{ t(step.body) }}
+            </p>
+            <p class="process-outcome">↳ {{ t(step.outcome) }}</p>
           </article>
         </div>
 
@@ -112,21 +124,28 @@ const activeIndex = computed(() =>
 
     <!-- Mobile fallback: plain vertical timeline, no scroll hijacking. -->
     <div class="container-page lg:hidden">
-      <p class="section-label">// HOW I BUILD</p>
+      <p class="section-label">{{ t('// HOW I BUILD') }}</p>
       <h2 class="heading-display mt-5 text-4xl sm:text-5xl">
-        From requirements <span class="text-accent">to production.</span>
+        {{ t('From requirements') }} <span class="text-accent">{{ t('to production.') }}</span>
       </h2>
       <ol class="mt-10 space-y-4">
         <li v-for="step in steps" :key="step.id">
           <MotionReveal>
             <article class="card-surface p-5">
               <div class="flex items-center justify-between">
-                <span class="rounded-full border border-accent px-2.5 py-0.5 font-mono text-xs text-accent">{{ step.id }}</span>
-                <span class="font-mono text-[0.6rem] tracking-wider text-text-muted">{{ step.tag }}</span>
+                <span
+                  class="rounded-full border border-accent px-2.5 py-0.5 font-mono text-xs text-accent"
+                  >{{ step.id }}</span
+                >
+                <span class="font-mono text-[0.6rem] tracking-wider text-text-muted">{{
+                  t(step.tag)
+                }}</span>
               </div>
-              <h3 class="font-display mt-3 text-lg font-bold tracking-tight">{{ step.title }}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ step.body }}</p>
-              <p class="mt-3 font-mono text-xs text-accent">↳ {{ step.outcome }}</p>
+              <h3 class="font-display mt-3 text-lg font-bold tracking-tight">
+                {{ t(step.title) }}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ t(step.body) }}</p>
+              <p class="mt-3 font-mono text-xs text-accent">↳ {{ t(step.outcome) }}</p>
             </article>
           </MotionReveal>
         </li>

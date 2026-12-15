@@ -13,10 +13,11 @@ const icons: Record<Project['visual'], unknown> = {
 
 // Duplicated for a seamless loop.
 const items = [...projects, ...projects]
+const { t, localizeProject } = useLocale()
 </script>
 
 <template>
-  <section aria-label="Project overview" class="container-page">
+  <section :aria-label="t('Project overview')" class="container-page">
     <div class="overflow-hidden rounded-2xl border border-border">
       <div class="marquee-track flex w-max items-center">
         <NuxtLink
@@ -33,7 +34,7 @@ const items = [...projects, ...projects]
           <span>
             <span class="block text-sm font-medium text-text-primary">{{ project.name }}</span>
             <span class="block font-mono text-[0.65rem] uppercase tracking-wider text-text-muted">{{
-              project.category
+              localizeProject(project).category
             }}</span>
           </span>
         </NuxtLink>

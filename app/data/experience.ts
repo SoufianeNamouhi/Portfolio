@@ -11,9 +11,9 @@ export const experience: ExperienceEntry[] = [
     period: 'Now',
     ref: 'HEAD',
     branch: 'main',
-    title: 'Full-stack development on enterprise systems',
-    body: 'Developing and maintaining enterprise web applications at KAY Technology: Vue.js frontends, Spring Boot backends, PostgreSQL data layers and the business workflows that connect them.',
-    tags: ['Vue.js', 'Spring Boot', 'PostgreSQL'],
+    title: 'Front-end development on enterprise systems',
+    body: 'Developing and modernizing enterprise web applications at KAY Technology, with data-heavy interfaces, reusable Vue.js components, and REST API integration for production workflows.',
+    tags: ['Vue.js', 'TypeScript', 'Vuetify'],
     current: true,
   },
   {

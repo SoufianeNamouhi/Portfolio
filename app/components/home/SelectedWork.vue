@@ -2,19 +2,20 @@
 import { ArrowRight } from 'lucide-vue-next'
 import { projects } from '~/data/projects'
 
-const featured = projects.find((p) => p.featured)!
+const { t, localizeProject } = useLocale()
+const featured = computed(() => localizeProject(projects.find((p) => p.featured)!))
 const rest = projects.filter((p) => !p.featured)
 </script>
 
 <template>
-  <section class="container-page mt-28 md:mt-40" aria-labelledby="selected-work-title">
+  <section id="work" class="container-page mt-28 md:mt-40" :aria-label="t('Selected work')">
     <UiSectionHeader
-      label="SELECTED WORK"
-      title="Real projects."
-      accent="Real engineering challenges."
+      :label="t('SELECTED WORK')"
+      :title="t('Real projects.')"
+      :accent="t('Real engineering challenges.')"
     >
       <NuxtLink to="/projects" class="link-arrow mt-4 md:justify-end lg:justify-start">
-        05 All projects <ArrowRight class="size-4" />
+        {{ t('All projects') }} <ArrowRight class="size-4" />
       </NuxtLink>
     </UiSectionHeader>
 
@@ -24,7 +25,11 @@ const rest = projects.filter((p) => !p.featured)
         class="card-surface grid overflow-hidden lg:grid-cols-2"
         aria-labelledby="featured-title"
       >
-        <NuxtLink :to="`/projects/${featured.slug}`" :aria-label="`Open case study: ${featured.name}`">
+        <NuxtLink
+          :to="`/projects/${featured.slug}`"
+          class="block min-w-0"
+          :aria-label="`${t('Open case study:')} ${featured.name}`"
+        >
           <ProjectsProjectVisual :project="featured" class="h-full" />
         </NuxtLink>
 
@@ -37,11 +42,14 @@ const rest = projects.filter((p) => !p.featured)
               class="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 font-mono text-[0.65rem] uppercase tracking-wider text-accent"
             >
               <span class="dot-live size-1.5 rounded-full bg-primary" aria-hidden="true" />
-              Featured project
+              {{ t('Featured project') }}
             </span>
           </p>
 
-          <h3 id="featured-title" class="font-display mt-5 text-3xl font-bold tracking-tight md:text-4xl">
+          <h3
+            id="featured-title"
+            class="font-display mt-5 text-3xl font-bold tracking-tight md:text-4xl"
+          >
             {{ featured.name }}
           </h3>
           <p class="text-body-gray mt-4">{{ featured.description }}</p>
@@ -59,13 +67,13 @@ const rest = projects.filter((p) => !p.featured)
 
           <p class="mt-6 font-mono text-xs text-text-muted">{{ featured.stack.join(' / ') }}</p>
 
-          <div class="mt-8 flex items-center justify-between gap-4">
+          <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
             <span
               class="rounded-full border border-border px-3 py-1.5 font-mono text-[0.65rem] uppercase tracking-wider text-text-muted"
-              >Private enterprise project</span
+              >{{ t('Private enterprise project') }}</span
             >
             <NuxtLink :to="`/projects/${featured.slug}`" class="link-arrow">
-              Read case study <ArrowRight class="size-4" />
+              {{ t('Read case study') }} <ArrowRight class="size-4" />
             </NuxtLink>
           </div>
         </div>
@@ -74,7 +82,11 @@ const rest = projects.filter((p) => !p.featured)
 
     <!-- Remaining projects -->
     <div class="mt-8 grid gap-8 lg:grid-cols-2">
-      <MotionReveal v-for="(project, index) in rest" :key="project.slug" :delay="(index % 2) * 0.08">
+      <MotionReveal
+        v-for="(project, index) in rest"
+        :key="project.slug"
+        :delay="(index % 2) * 0.08"
+      >
         <ProjectsProjectCard :project="project" />
       </MotionReveal>
     </div>

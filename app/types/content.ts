@@ -24,6 +24,7 @@ export interface Profile {
   }
   /** PLACEHOLDER: path under /public (e.g. /documents/cv.pdf). Null hides every CV action. */
   cvUrl: string | null
+  cvFrenchUrl?: string
   /** PLACEHOLDER: path under /public (e.g. /images/portrait.webp). Null renders the monogram hero visual. */
   portraitUrl: string | null
   social: SocialLinks
@@ -57,6 +58,8 @@ export interface Project {
   responsibilities: string[]
   sections: ProjectCaseSection[]
   challenges: ProjectChallenge[]
+  /** Published project image. Older case studies can fall back to conceptual artwork. */
+  imageUrl?: string
   /** Conceptual visual theme used by the generated placeholder artwork. */
   visual: 'dashboard' | 'portal' | 'logistics' | 'operations' | 'reporting'
 }
@@ -64,7 +67,7 @@ export interface Project {
 export interface Technology {
   id: string
   name: string
-  group: 'frontend' | 'backend' | 'mobile' | 'tools'
+  group: 'frontend' | 'backend' | 'mobile' | 'gamedev' | 'tools'
   /** Verified duration only; null hides the duration badge. */
   years: string | null
   usage: string
